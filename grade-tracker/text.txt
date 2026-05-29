@@ -1,0 +1,75 @@
+Task 6 – Write-up
+
+1. Where exactly in your code does the grade get calculated?
+
+In my project, the grade calculation is handled inside the `calculate_grade()` function in `app.py`.
+I created this function separately so that the same grading logic can be reused in multiple endpoints like `/marks`, `/report`, and `/summary`.
+
+python
+def calculate_grade(percentage):
+    if percentage >= 90:
+        return "A"
+    elif percentage >= 75:
+        return "B"
+    elif percentage >= 60:
+        return "C"
+    elif percentage >= 45:
+        return "D"
+    else:
+        return "F"
+
+
+This function gets called whenever the API needs to calculate grades for students.
+
+
+2. What SQL query gives you the class average in `/summary`?
+
+The following SQL query is used to calculate the class average percentage from the `marks` table:
+sql
+SELECT AVG(score / max_score * 100) AS class_average
+FROM marks;
+This query first converts every score into percentage format and then calculates the average percentage for the entire class.
+
+3. What happens in your API if someone sends a score of -10 or 150 when max_score is 100?
+
+I added validation inside the marks API before inserting data into the database.
+
+python
+if score < 0 or score > max_score:
+    return jsonify({
+        "error": "Score must be between 0 and max_score"
+    }), 400
+
+
+So if i sends:
+
+json
+{
+  "subject": "Maths",
+  "score": -10,
+  "max_score": 100
+}
+
+or
+
+{
+  "subject": "Maths",
+  "score": 150,
+  "max_score": 100
+}
+
+
+the API returns:
+
+json
+{
+  "error": "Score must be between 0 and max_score"
+}
+
+
+with the status code:
+
+text
+400 - Bad Request
+
+This prevents invalid marks from getting stored in the database.
